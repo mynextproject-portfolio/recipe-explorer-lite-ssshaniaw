@@ -31,6 +31,7 @@ class RecipeStorage:
     def search_and_filter_recipes(
         self,
         title_query: Optional[str] = None,
+        cuisine_query: Optional[str] = None,
         cuisine_region_query: Optional[str] = None,
     ) -> List[Recipe]:
         """
@@ -43,12 +44,14 @@ class RecipeStorage:
             title_lower = title_query.lower()
             recipes = [r for r in recipes if title_lower in r.title.lower()]
 
-        if cuisine_region_query and cuisine_region_query.strip():
-            cuisine_lower = cuisine_region_query.lower()
+        # Backwards compatible: accept either `cuisine` or old `cuisine_region` input.
+        effective_cuisine = cuisine_query or cuisine_region_query
+        if effective_cuisine and effective_cuisine.strip():
+            cuisine_lower = effective_cuisine.lower()
             recipes = [
                 r
                 for r in recipes
-                if cuisine_lower in (r.cuisine_region or "").lower()
+                if cuisine_lower in (r.cuisine or "").lower()
             ]
 
         return recipes
@@ -91,6 +94,18 @@ class RecipeStorage:
                     recipe_dict['created_at'] = datetime.fromisoformat(recipe_dict['created_at'])
                 if 'updated_at' in recipe_dict:
                     recipe_dict['updated_at'] = datetime.fromisoformat(recipe_dict['updated_at'])
+
+                # Backwards compatible field mapping (old: cuisine_region -> new: cuisine)
+                if 'cuisine' not in recipe_dict and 'cuisine_region' in recipe_dict:
+                    recipe_dict['cuisine'] = recipe_dict.get('cuisine_region') or "Unspecified"
+
+                # Backwards compatible instructions mapping (old: string -> new: list[str])
+                if isinstance(recipe_dict.get("instructions"), str):
+                    raw = recipe_dict.get("instructions") or ""
+                    # Normalize newlines and split by blank lines.
+                    normalized = raw.replace("\r\n", "\n").strip()
+                    steps = [s.strip() for s in normalized.split("\n\n") if s and s.strip()]
+                    recipe_dict["instructions"] = steps
                 
                 recipe = Recipe(**recipe_dict)
                 self.recipes[recipe.id] = recipe

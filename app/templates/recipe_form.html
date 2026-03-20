@@ -35,12 +35,12 @@
             </div>
 
             <div class="mb-3">
-                <label for="cuisine_region" class="form-label">Cuisine / Region</label>
+                <label for="cuisine" class="form-label">Cuisine / Region</label>
                 <input type="text"
                        class="form-control"
-                       id="cuisine_region"
-                       name="cuisine_region"
-                       value="{% if recipe %}{{ recipe.cuisine_region }}{% else %}Unspecified{% endif %}"
+                       id="cuisine"
+                       name="cuisine"
+                       value="{% if recipe %}{{ recipe.cuisine }}{% else %}Unspecified{% endif %}"
                        placeholder="e.g. Italian or Southeast Asia"
                        required>
             </div>
@@ -104,7 +104,7 @@
 
                 <div id="instructions-container" class="mt-2">
                     {% if recipe and recipe.instructions %}
-                        {% for step in recipe.instructions.split('\n\n') %}
+                        {% for step in recipe.instructions %}
                             <div class="instruction-item mb-2">
                                 <div class="input-group">
                                     <span class="input-group-text">{{ loop.index }}</span>

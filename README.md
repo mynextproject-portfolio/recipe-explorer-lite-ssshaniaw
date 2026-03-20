@@ -1,6 +1,6 @@
 # Recipe Explorer
 
-A simple FastAPI web application for managing recipes. Features CRUD operations, search, file uploads, and a Bootstrap frontend.
+A simple FastAPI web application for managing recipes. Features CRUD operations, search, file uploads, and a Bootstrap frontend!
 
 **Tech Stack:** FastAPI, Jinja2, Bootstrap 5, pytest
 

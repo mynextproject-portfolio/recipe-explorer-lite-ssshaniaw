@@ -9,11 +9,17 @@ router = APIRouter(prefix="/api")
 
 
 @router.get("/recipes")
-def get_recipes(search: Optional[str] = None):
-    """Get all recipes or search by title"""
+def get_recipes(
+    search: Optional[str] = None,
+    cuisine_region: Optional[str] = None,
+):
+    """Get all recipes or search by title and/or cuisine/region."""
     # TODO: Add pagination when we have more than 100 recipes
-    if search:
-        recipes = recipe_storage.search_recipes(search)
+    if search or cuisine_region:
+        recipes = recipe_storage.search_and_filter_recipes(
+            title_query=search,
+            cuisine_region_query=cuisine_region,
+        )
     else:
         recipes = recipe_storage.get_all_recipes()
     

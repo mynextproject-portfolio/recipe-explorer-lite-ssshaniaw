@@ -27,6 +27,31 @@ class RecipeStorage:
             if query_lower in recipe.title.lower():
                 results.append(recipe)
         return results
+
+    def search_and_filter_recipes(
+        self,
+        title_query: Optional[str] = None,
+        cuisine_region_query: Optional[str] = None,
+    ) -> List[Recipe]:
+        """
+        Search by title and (optionally) filter by the dedicated cuisine/region field.
+        Uses case-insensitive substring matching.
+        """
+        recipes = self.get_all_recipes()
+
+        if title_query and title_query.strip():
+            title_lower = title_query.lower()
+            recipes = [r for r in recipes if title_lower in r.title.lower()]
+
+        if cuisine_region_query and cuisine_region_query.strip():
+            cuisine_lower = cuisine_region_query.lower()
+            recipes = [
+                r
+                for r in recipes
+                if cuisine_lower in (r.cuisine_region or "").lower()
+            ]
+
+        return recipes
     
     def create_recipe(self, recipe_data: RecipeCreate) -> Recipe:
         # Pydantic v2: prefer `model_dump()` over deprecated `dict()`

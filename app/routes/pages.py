@@ -13,13 +13,15 @@ templates = Jinja2Templates(directory="app/templates")
 def home(
     request: Request,
     search: Optional[str] = None,
+    cuisine: Optional[str] = None,
     cuisine_region: Optional[str] = None,
     message: Optional[str] = None,
 ):
     """Home page with recipe list and search"""
-    if search or cuisine_region:
+    if search or cuisine or cuisine_region:
         recipes = recipe_storage.search_and_filter_recipes(
             title_query=search,
+            cuisine_query=cuisine,
             cuisine_region_query=cuisine_region,
         )
     else:
@@ -29,7 +31,7 @@ def home(
         "request": request,
         "recipes": recipes,
         "search_query": search or "",
-        "cuisine_region_query": cuisine_region or "",
+        "cuisine_query": cuisine or cuisine_region or "",
         "message": message
     })
 
@@ -77,7 +79,7 @@ def create_recipe_form(
     request: Request,
     title: str = Form(...),
     description: str = Form(...),
-    cuisine_region: str = Form(...),
+    cuisine: str = Form(...),
     difficulty: str = Form(...),
     ingredients: str = Form(...),
     instruction_steps: List[str] = Form(...),
@@ -101,15 +103,15 @@ def create_recipe_form(
         if len(instruction_steps_clean) == 0:
             raise ValueError("Instructions are required")
 
-        cuisine_region_clean = cuisine_region.strip() or "Unspecified"
+        cuisine_clean = cuisine.strip() or "Unspecified"
         
         recipe_data = RecipeCreate(
             title=title,
             description=description,
-            cuisine_region=cuisine_region_clean,
+            cuisine=cuisine_clean,
             difficulty=difficulty,
             ingredients=ingredient_list,
-            instructions="\n\n".join(instruction_steps_clean),
+            instructions=instruction_steps_clean,
             tags=tag_list
         )
         
@@ -131,7 +133,7 @@ def update_recipe_form(
     recipe_id: str,
     title: str = Form(...),
     description: str = Form(...),
-    cuisine_region: str = Form(...),
+    cuisine: str = Form(...),
     difficulty: str = Form(...),
     ingredients: str = Form(...),
     instruction_steps: List[str] = Form(...),
@@ -154,15 +156,15 @@ def update_recipe_form(
         if len(instruction_steps_clean) == 0:
             raise ValueError("Instructions are required")
 
-        cuisine_region_clean = cuisine_region.strip() or "Unspecified"
+        cuisine_clean = cuisine.strip() or "Unspecified"
         
         recipe_data = RecipeUpdate(
             title=title,
             description=description,
-            cuisine_region=cuisine_region_clean,
+            cuisine=cuisine_clean,
             difficulty=difficulty,
             ingredients=ingredient_list,
-            instructions="\n\n".join(instruction_steps_clean),
+            instructions=instruction_steps_clean,
             tags=tag_list
         )
         

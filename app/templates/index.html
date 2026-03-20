@@ -14,8 +14,8 @@
         <form method="get" action="/" class="d-flex">
             <input class="form-control me-2" type="search" name="search" 
                    placeholder="Search recipes by title..." value="{{ search_query }}">
-            <input class="form-control me-2" type="text" name="cuisine_region"
-                   placeholder="Cuisine/Region filter" value="{{ cuisine_region_query }}">
+            <input class="form-control me-2" type="text" name="cuisine"
+                   placeholder="Cuisine/Region filter" value="{{ cuisine_query }}">
             <button class="btn btn-outline-primary" type="submit">Search</button>
         </form>
     </div>
@@ -27,17 +27,17 @@
 </div>
 
 <!-- Search Results Info -->
-{% if search_query or cuisine_region_query %}
+{% if search_query or cuisine_query %}
 <div class="row mb-3">
     <div class="col-12">
         <div class="alert alert-light">
             Found {{ recipes|length }} recipe(s)
-            {% if search_query and cuisine_region_query %}
-                for "{{ search_query }}" in "{{ cuisine_region_query }}"
+            {% if search_query and cuisine_query %}
+                for "{{ search_query }}" in "{{ cuisine_query }}"
             {% elif search_query %}
                 for "{{ search_query }}"
-            {% elif cuisine_region_query %}
-                matching "{{ cuisine_region_query }}"
+            {% elif cuisine_query %}
+                matching "{{ cuisine_query }}"
             {% endif %}
             <a href="/" class="btn btn-sm btn-outline-secondary ms-2">Clear Search</a>
         </div>
@@ -61,7 +61,7 @@
                     </div>
                     <div class="mb-2">
                         <small class="text-muted">
-                            <strong>Cuisine/Region:</strong> {{ recipe.cuisine_region }}
+                            <strong>Cuisine/Region:</strong> {{ recipe.cuisine }}
                         </small>
                     </div>
                     {% if recipe.tags %}
@@ -74,7 +74,7 @@
                     <div class="mb-2">
                         <small class="text-muted">
                             {{ recipe.ingredients|length }} ingredients • 
-                            {{ recipe.instructions.strip().split('\n\n')|length }} steps
+                            {{ recipe.instructions|length }} steps
                         </small>
                     </div>
                 </div>
@@ -89,7 +89,7 @@
         <div class="col-12">
             <div class="text-center py-5">
                 <h3>No recipes found</h3>
-                {% if search_query or cuisine_region_query %}
+                {% if search_query or cuisine_query %}
                     <p>Try adjusting your search/filter or <a href="/">browse all recipes</a>.</p>
                 {% else %}
                     <p>Get started by <a href="/recipes/new">adding your first recipe</a> or 

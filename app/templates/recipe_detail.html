@@ -37,7 +37,7 @@
         <div class="row mb-4">
             <div class="col-12">
                 <h6>Cuisine / Region</h6>
-                <div class="text-muted">{{ recipe.cuisine_region }}</div>
+                <div class="text-muted">{{ recipe.cuisine }}</div>
             </div>
         </div>
         
@@ -59,12 +59,9 @@
             <div class="card">
                 <div class="card-body">
                     {% if recipe.instructions %}
-                        {% set steps = recipe.instructions.strip().split('\n\n') %}
                         <ol class="mb-0">
-                            {% for step in steps %}
-                                {% if step.strip() %}
-                                    <li class="card-text" style="white-space: pre-line;">{{ step }}</li>
-                                {% endif %}
+                            {% for step in recipe.instructions %}
+                                <li class="card-text" style="white-space: pre-line;">{{ step }}</li>
                             {% endfor %}
                         </ol>
                     {% else %}

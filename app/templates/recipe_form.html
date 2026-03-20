@@ -33,6 +33,17 @@
                 <label for="description" class="form-label">Description</label>
                 <textarea class="form-control" id="description" name="description" rows="3" required>{% if recipe %}{{ recipe.description }}{% endif %}</textarea>
             </div>
+
+            <div class="mb-3">
+                <label for="cuisine_region" class="form-label">Cuisine / Region</label>
+                <input type="text"
+                       class="form-control"
+                       id="cuisine_region"
+                       name="cuisine_region"
+                       value="{% if recipe %}{{ recipe.cuisine_region }}{% else %}Unspecified{% endif %}"
+                       placeholder="e.g. Italian or Southeast Asia"
+                       required>
+            </div>
             
             <div class="mb-3">
                 <label for="difficulty" class="form-label">Difficulty Level</label>
@@ -82,11 +93,48 @@
                 <textarea name="ingredients" id="ingredients-data" style="display: none;"></textarea>
             </div>
             
-            <!-- Instructions Section -->
+            <!-- Instructions Steps Section -->
             <div class="mb-4">
-                <label for="instructions" class="form-label">Instructions</label>
-                <textarea class="form-control" id="instructions" name="instructions" rows="8" required 
-                          placeholder="Enter complete cooking instructions...">{% if recipe %}{{ recipe.instructions }}{% endif %}</textarea>
+                <div class="d-flex align-items-center justify-content-between">
+                    <label class="form-label mb-0">Instructions (Steps)</label>
+                    <button type="button" id="add-instruction" class="btn btn-outline-primary btn-sm">
+                        + Add Step
+                    </button>
+                </div>
+
+                <div id="instructions-container" class="mt-2">
+                    {% if recipe and recipe.instructions %}
+                        {% for step in recipe.instructions.split('\n\n') %}
+                            <div class="instruction-item mb-2">
+                                <div class="input-group">
+                                    <span class="input-group-text">{{ loop.index }}</span>
+                                    <textarea class="form-control instruction-input" name="instruction_steps" rows="2"
+                                              placeholder="Enter instruction step...">{{ step }}</textarea>
+                                    <button type="button" class="btn btn-outline-secondary btn-sm move-instruction-up">↑</button>
+                                    <button type="button" class="btn btn-outline-secondary btn-sm move-instruction-down">↓</button>
+                                    <button type="button" class="btn btn-outline-danger remove-instruction">Remove</button>
+                                </div>
+                                <div class="mt-1">
+                                    <button type="button" class="btn btn-outline-success btn-sm add-instruction-after">+ After</button>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="instruction-item mb-2">
+                            <div class="input-group">
+                                <span class="input-group-text">1</span>
+                                <textarea class="form-control instruction-input" name="instruction_steps" rows="2"
+                                          placeholder="Enter instruction step..."></textarea>
+                                <button type="button" class="btn btn-outline-secondary btn-sm move-instruction-up">↑</button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm move-instruction-down">↓</button>
+                                <button type="button" class="btn btn-outline-danger remove-instruction">Remove</button>
+                            </div>
+                            <div class="mt-1">
+                                <button type="button" class="btn btn-outline-success btn-sm add-instruction-after">+ After</button>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
             </div>
             
             <!-- Submit Buttons -->

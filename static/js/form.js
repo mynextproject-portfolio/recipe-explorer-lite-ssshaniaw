@@ -1,4 +1,4 @@
-// Dynamic form fields for ingredients and instructions
+// Dynamic form fields for ingredients and instruction steps
 
 var MAX_INGREDIENTS = 20;
 const maxInstructions = 15;
@@ -36,8 +36,17 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     
     if (instructionsContainer) {
-        // Add event listeners to existing remove buttons
+        // Event delegation for instruction step controls
         instructionsContainer.addEventListener('click', function(e) {
+            if (e.target.classList.contains('move-instruction-up')) {
+                moveInstructionUp(e.target);
+            }
+            if (e.target.classList.contains('move-instruction-down')) {
+                moveInstructionDown(e.target);
+            }
+            if (e.target.classList.contains('add-instruction-after')) {
+                addInstructionAfter(e.target);
+            }
             if (e.target.classList.contains('remove-instruction')) {
                 removeInstruction(e.target);
             }
@@ -87,19 +96,28 @@ function addInstruction() {
     const container = document.getElementById('instructions-container');
     const instructionDiv = document.createElement('div');
     instructionDiv.className = 'instruction-item mb-2';
-    
-    const nextNumber = container.children.length + 1;
-    
+
+    if (container.children.length >= maxInstructions) {
+        alert("Maximum " + maxInstructions + " instruction steps allowed");
+        return;
+    }
+
     instructionDiv.innerHTML = `
         <div class="input-group">
-            <span class="input-group-text">${nextNumber}</span>
-            <textarea class="form-control instruction-input" rows="2" 
-                      placeholder="Enter instruction step..." required></textarea>
+            <span class="input-group-text"></span>
+            <textarea class="form-control instruction-input" name="instruction_steps" rows="2" 
+                      placeholder="Enter instruction step..."></textarea>
             <button type="button" class="btn btn-outline-danger remove-instruction">Remove</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm move-instruction-up">↑</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm move-instruction-down">↓</button>
+        </div>
+        <div class="mt-1">
+            <button type="button" class="btn btn-outline-success btn-sm add-instruction-after">+ After</button>
         </div>
     `;
     
     container.appendChild(instructionDiv);
+    updateInstructionNumbers();
 }
 
 function removeInstruction(button) {
@@ -124,4 +142,51 @@ function updateInstructionNumbers() {
             numberSpan.textContent = index + 1;
         }
     });
+}
+
+function moveInstructionUp(button) {
+    const instructionItem = button.closest('.instruction-item');
+    const prev = instructionItem.previousElementSibling;
+    if (prev) {
+        instructionItem.parentNode.insertBefore(instructionItem, prev);
+        updateInstructionNumbers();
+    }
+}
+
+function moveInstructionDown(button) {
+    const instructionItem = button.closest('.instruction-item');
+    const next = instructionItem.nextElementSibling;
+    if (next) {
+        instructionItem.parentNode.insertBefore(next, instructionItem);
+        updateInstructionNumbers();
+    }
+}
+
+function addInstructionAfter(button) {
+    const instructionItem = button.closest('.instruction-item');
+    const container = document.getElementById('instructions-container');
+
+    if (container.children.length >= maxInstructions) {
+        alert("Maximum " + maxInstructions + " instruction steps allowed");
+        return;
+    }
+
+    const newItem = document.createElement('div');
+    newItem.className = 'instruction-item mb-2';
+    newItem.innerHTML = `
+        <div class="input-group">
+            <span class="input-group-text"></span>
+            <textarea class="form-control instruction-input" name="instruction_steps" rows="2"
+                      placeholder="Enter instruction step..."></textarea>
+            <button type="button" class="btn btn-outline-danger remove-instruction">Remove</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm move-instruction-up">↑</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm move-instruction-down">↓</button>
+        </div>
+        <div class="mt-1">
+            <button type="button" class="btn btn-outline-success btn-sm add-instruction-after">+ After</button>
+        </div>
+    `;
+
+    container.insertBefore(newItem, instructionItem.nextElementSibling);
+    updateInstructionNumbers();
 }
